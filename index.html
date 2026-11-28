@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Checklist da minha gatinha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf1ef;--card:#fffafa;--ink:#3b2530;--mute:#8a6f78;--line:#f0d9d9;--accent:#c2456b;--accent-ink:#fff;--done:#b8a1a8;--ok:#5f9e7a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1418;--card:#2a1d23;--ink:#f6e6ea;--mute:#b79aa3;--line:#40303a;--accent:#ef7a9f;--accent-ink:#2a1020;--done:#7d646d;--ok:#7bc79c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1418;--card:#2a1d23;--ink:#f6e6ea;--mute:#b79aa3;--line:#40303a;--accent:#ef7a9f;--accent-ink:#2a1020;--done:#7d646d;--ok:#7bc79c;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;font-size:17px;line-height:1.4}
+main{max-width:560px;margin:0 auto;padding:28px 16px 64px}
+h1{font-family:"Fraunces",Georgia,serif;font-size:2rem;line-height:1.15;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 22px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.total{font-size:.9rem;color:var(--mute);margin-bottom:26px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;margin-bottom:18px}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+h2{font-family:"Fraunces",Georgia,serif;font-size:1.25rem;margin:0}
+.count{font-size:.85rem;color:var(--mute);white-space:nowrap}
+.count.full{color:var(--ok);font-weight:700}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+li label{flex:1;display:flex;align-items:center;gap:12px;padding:9px 0;cursor:pointer;min-width:0}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;border:2px solid var(--accent);border-radius:8px;margin:0;display:grid;place-content:center;cursor:pointer;background:transparent}
+input[type=checkbox]::after{content:"";width:12px;height:7px;border:solid var(--accent-ink);border-width:0 0 3px 3px;transform:rotate(-45deg) scale(0);margin-top:-2px;transition:transform .12s}
+input[type=checkbox]:checked{background:var(--accent)}
+input[type=checkbox]:checked::after{transform:rotate(-45deg) scale(1)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.txt{overflow-wrap:anywhere}
+li.done .txt{text-decoration:line-through;color:var(--done)}
+.x{border:0;background:none;color:var(--mute);font-size:1.3rem;line-height:1;padding:8px;cursor:pointer;border-radius:8px}
+.x:hover{color:var(--accent)}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input[type=text],.newlist input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.ghost{background:none;color:var(--mute);font-weight:600;padding:6px 8px;font-size:.88rem;border-radius:8px}
+.tools{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.newlist{display:flex;gap:8px;margin-top:8px}
+.empty{color:var(--mute);padding:8px 0;font-size:.95rem}
+.foot{display:flex;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+  <h1>Lista para o meu amor 💗</h1>
+  <p class="sub">Marque o que já foi feito. Dá para criar novas listas quando quiser.</p>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="total"><span id="total"></span><button class="btn ghost" id="resetAll" type="button">Desmarcar tudo</button></div>
+  <div id="lists"></div>
+  <div class="newlist">
+    <input type="text" id="newTitle" placeholder="Nome da nova lista (ex.: Farmácia)" aria-label="Nome da nova lista" maxlength="60">
+    <button class="btn" id="newBtn" type="button">Criar lista</button>
+  </div>
+</main>
+<script>
+var KEY="checklist-gatinha-v1";
+var seed=[
+ {t:"Remédios",i:["Spray para garganta"]},
+ {t:"Itens variados",i:["Coca-Cola","Gengibre"]},
+ {t:"Caldo de quenga",i:["Alho","Peito de frango","Batata normal","Cheiro verde","Cenoura","Cebola","Tomate","Abobrinha","Pimentão"]}
+];
+var uid=0;
+function mk(t,items){return {id:"l"+Date.now()+(uid++),t:t,i:items.map(function(x){return {id:"i"+Date.now()+(uid++),t:x,d:false}})}}
+var data;
+try{data=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){data=null}
+if(!Array.isArray(data)){data=seed.map(function(s){return mk(s.t,s.i)})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function render(){
+  var root=document.getElementById("lists"),h="",all=0,done=0;
+  data.forEach(function(l){
+    var n=l.i.filter(function(x){return x.d}).length;all+=l.i.length;done+=n;
+    var full=l.i.length&&n===l.i.length;
+    h+='<section data-l="'+l.id+'"><div class="head"><h2>'+esc(l.t)+'</h2><span class="count'+(full?' full':'')+'">'+(full?'Tudo certo ✓':n+' de '+l.i.length)+'</span></div>';
+    h+=l.i.length?'<ul>':'<p class="empty">Lista vazia. Adicione o primeiro item abaixo.</p>';
+    l.i.forEach(function(x){
+      h+='<li class="'+(x.d?'done':'')+'"><label><input type="checkbox" data-i="'+x.id+'"'+(x.d?' checked':'')+'><span class="txt">'+esc(x.t)+'</span></label><button class="x" type="button" data-del="'+x.id+'" aria-label="Remover '+esc(x.t)+'">×</button></li>';
+    });
+    if(l.i.length)h+='</ul>';
+    h+='<div class="add"><input type="text" placeholder="Adicionar item" aria-label="Adicionar item em '+esc(l.t)+'" maxlength="80"><button class="btn" type="button" data-add="1">Adicionar</button></div>';
+    h+='<div class="tools"><button class="btn ghost" type="button" data-clear="1">Remover marcados</button><button class="btn ghost" type="button" data-dellist="1">Apagar lista</button></div></section>';
+  });
+  if(!data.length)h='<p class="empty">Nenhuma lista ainda. Crie a primeira abaixo.</p>';
+  root.innerHTML=h;
+  document.getElementById("bar").style.width=(all?Math.round(done/all*100):0)+"%";
+  document.getElementById("total").textContent=done+" de "+all+" itens feitos";
+}
+function find(id){return data.filter(function(l){return l.id===id})[0]}
+function addItem(sec){
+  var l=find(sec.dataset.l),inp=sec.querySelector(".add input"),v=inp.value.trim();
+  if(!v)return;l.i.push({id:"i"+Date.now()+(uid++),t:v,d:false});save();render();
+  var s=document.querySelector('[data-l="'+l.id+'"] .add input');if(s)s.focus();
+}
+var root=document.getElementById("lists");
+root.addEventListener("change",function(e){
+  var c=e.target.closest("[data-i]");if(!c)return;
+  var l=find(c.closest("section").dataset.l);
+  l.i.forEach(function(x){if(x.id===c.dataset.i)x.d=c.checked});save();render();
+});
+root.addEventListener("click",function(e){
+  var sec=e.target.closest("section");if(!sec)return;var l=find(sec.dataset.l);
+  if(e.target.dataset.del){l.i=l.i.filter(function(x){return x.id!==e.target.dataset.del});save();render()}
+  else if(e.target.dataset.add){addItem(sec)}
+  else if(e.target.dataset.clear){l.i=l.i.filter(function(x){return !x.d});save();render()}
+  else if(e.target.dataset.dellist){if(confirm("Apagar a lista “"+l.t+"”?")){data=data.filter(function(x){return x.id!==l.id});save();render()}}
+});
+root.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&e.target.matches(".add input")){e.preventDefault();addItem(e.target.closest("section"))}
+});
+function newList(){
+  var inp=document.getElementById("newTitle"),v=inp.value.trim();if(!v)return;
+  data.push(mk(v,[]));inp.value="";save();render();
+  var s=root.lastElementChild;if(s){s.scrollIntoView({behavior:"smooth",block:"center"});var a=s.querySelector(".add input");if(a)a.focus()}
+}
+document.getElementById("newBtn").addEventListener("click",newList);
+document.getElementById("newTitle").addEventListener("keydown",function(e){if(e.key==="Enter")newList()});
+document.getElementById("resetAll").addEventListener("click",function(){data.forEach(function(l){l.i.forEach(function(x){x.d=false})});save();render()});
+render();
+</script>
+</body>
+</html>
